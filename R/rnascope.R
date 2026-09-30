@@ -166,16 +166,28 @@ load_cell_source_files <- function() {
             name = sub("CellPellet_", "", .data$name)
         )
 
+    ## `D-EB-12_D-EB-33_Scan5` is one Phenocycler scan whose file name carries two
+    ## case IDs. It was dropped for years on the assumption that it holds two
+    ## sections that cannot be told apart. It holds only D_EB_33.
+    ##
+    ## Evidence (P1 `34`/`36`, 2026-09-30): the scan's cells form three large round
+    ## tissue pieces, and they match D_EB_33's own RNAscope 4plex and 3plex+IF
+    ## sections in shape, size and arrangement at a common micron scale -- serial
+    ## sections of one block. D_EB_12's tissue, in BOTH its own Phenocycler scan and
+    ## its RNAscope 4plex one, is many small fragments and appears nowhere in it.
+    ## D_EB_12 has its own Phenocycler cell table either way, so nothing is pooled.
+    ##
+    ## `image_name` keeps the original file name, so the provenance stays visible.
+    MERGED_SCAN_SAMPLE <- c(D_EB_12_D_EB_33 = "D_EB_33")
+    hit <- cell_df$name %in% names(MERGED_SCAN_SAMPLE)
+    cell_df$name[hit] <- MERGED_SCAN_SAMPLE[cell_df$name[hit]]
+
     cell_df$sample_id <- cell_df$name
 
     cell_df.by_type <- split(cell_df, cell_df$code_type)
     meta_df <- load_meta_data()
 
     cell_df.by_type$cohort <- merge(cell_df.by_type$cohort, meta_df, all.x = TRUE)
-
-
-    warning("removing D_EB_12_D_EB_33_Scan5, multiple samples in same image")
-    cell_df.by_type$cohort = cell_df.by_type$cohort %>% dplyr::filter(!grepl("D_EB_12_D_EB_33", name))
 
     valid = cell_df.by_type$cohort$sample_id %in% meta_df$sample_id
     # cell_df.by_type$cohort[!valid,]
