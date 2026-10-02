@@ -75,6 +75,14 @@ test_that("ebv_path resolves a source, then the mirror after fetching, and fails
   expect_true(is.na(ebv_path("ihc_clean_2025_09_03", must_work = FALSE)))
 })
 
+test_that("datasets marked ON HOLD warn when resolved", {
+  w <- local_fake_world()
+  held <- ebv_data_sources()
+  held <- held$dataset_id[!is.na(held$notes) & startsWith(held$notes, "ON HOLD")]
+  skip_if(!length(held), "no dataset is on hold")
+  expect_warning(ebv_path(held[1], must_work = FALSE), "on hold")
+})
+
 test_that("reference and never-mirror datasets are refused", {
   w <- local_fake_world()
   expect_error(ebv_mirror_fetch("img_tree"), "reference")

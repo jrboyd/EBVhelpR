@@ -210,7 +210,8 @@ ebv_dataset_paths <- function(dataset_id) {
 #' Resolve a registered dataset to a path on this machine
 #'
 #' Order: a verified mirror copy (any location, highest priority first), then
-#' the highest-priority reachable source. Fails with a message naming every
+#' the highest-priority reachable source. Warns when the dataset's `notes`
+#' start with "ON HOLD" (data that must not be used until a question is settled). Fails with a message naming every
 #' path tried when neither is available, so a script never silently reads a
 #' stale or partial copy.
 #'
@@ -226,6 +227,9 @@ ebv_dataset_paths <- function(dataset_id) {
 #' }
 ebv_path <- function(dataset_id, use_mirror = TRUE, must_work = TRUE) {
   row   <- .dataset_row(dataset_id)
+  if (!is.na(row$notes) && startsWith(row$notes, "ON HOLD")) {
+    warning("'", dataset_id, "' is on hold: ", row$notes, call. = FALSE)
+  }
   cands <- ebv_dataset_paths(dataset_id)
   if (use_mirror) {
     for (p in cands$path[cands$where == "mirror" & cands$exists]) {

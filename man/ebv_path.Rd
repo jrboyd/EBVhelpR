@@ -18,7 +18,8 @@ Character scalar path.
 }
 \description{
 Order: a verified mirror copy (any location, highest priority first), then
-the highest-priority reachable source. Fails with a message naming every
+the highest-priority reachable source. Warns when the dataset's \code{notes}
+start with "ON HOLD" (data that must not be used until a question is settled). Fails with a message naming every
 path tried when neither is available, so a script never silently reads a
 stale or partial copy.
 }
