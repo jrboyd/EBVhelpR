@@ -97,7 +97,11 @@ does not know about.
 
 ### 9. `.get_status_file()` prefers a cluster path over the packaged copy
 
-`R/io_utils.R:57` checks
+**RESOLVED.** `.get_status_file()` now takes `EBVHELPER_STATUS_FILE`, else the
+packaged copy; the cluster path is gone from the code, and the old checkout it
+pointed at was cleaned out on 2026-12-16.
+
+`R/io_utils.R:57` checked
 `/gpfs1/pi/avolaric/files_jrboyd/EBVhelpR/inst/extdata/eber_status.xlsx` first.
 On the cluster the metadata can therefore differ from the installed package's
 copy with no indication, so the same code gives different EBER calls in two
